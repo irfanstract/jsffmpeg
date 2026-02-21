@@ -64,6 +64,7 @@ export const fetchFile = async (
   } else if (file instanceof URL) {
     data = await (await fetch(file)).arrayBuffer();
   } else if (file instanceof File || file instanceof Blob) {
+    // @ts-ignore
     data = await readFromBlobOrFile(file);
   } else {
     return new Uint8Array();

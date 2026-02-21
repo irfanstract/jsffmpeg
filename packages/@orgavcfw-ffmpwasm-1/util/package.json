@@ -1,35 +1,26 @@
 {
-  "name": "@ffmpeg/ffmpeg",
-  "version": "0.12.15",
-  "description": "FFmpeg WebAssembly version for browser",
-  "main": "./dist/umd/ffmpeg.js",
-  "types": "./dist/esm/index.d.ts",
+  "description": "browser utils for @ffmpeg/*",
+  "main": "./dist/cjs/index.js",
+  "type": "module",
+  "types": "./dist/cjs/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/esm/index.d.ts",
-      "node": "./dist/esm/empty.mjs",
-      "default": {
-        "import": "./dist/esm/index.js",
-        "require": "./dist/umd/ffmpeg.js"
-      }
-    },
-    "./worker": {
-      "types": "./dist/esm/worker.d.ts",
-      "default": "./dist/esm/worker.js"
+      "types": "./dist/cjs/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
     }
   },
   "scripts": {
-    "dev": "webpack -w --mode development",
+    "dev": "tsc -p tsconfig-esm.json --watch",
     "lint": "eslint src",
     "clean": "rimraf dist",
     "build:esm": "tsc -p tsconfig.esm.json",
-    "build:umd": "webpack",
+    "build:umd": "tsc -p tsconfig.cjs.json && webpack",
     "build": "npm run clean && npm run build:esm && npm run build:umd",
     "prepublishOnly": "npm run build"
   },
   "files": [
-    "dist",
-    "types/ffmpeg.d.ts"
+    "dist"
   ],
   "repository": {
     "type": "git",
@@ -37,7 +28,6 @@
   },
   "keywords": [
     "ffmpeg",
-    "WebAssembly",
     "video",
     "audio",
     "transcode"
@@ -61,8 +51,5 @@
     "rimraf": "^5.0.1",
     "typescript": "^5.1.6",
     "webpack-cli": "^5.1.4"
-  },
-  "dependencies": {
-    "@ffmpeg/types": "^0.12.4"
   }
 }
