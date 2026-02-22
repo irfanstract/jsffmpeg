@@ -6,28 +6,10 @@ import { HeaderContentLength } from "./const.js";
 import { ProgressCallback } from "./types.js";
 
 const readFromBlobOrFile = (blob: Blob | File): Promise<Uint8Array> =>
-  new Promise((resolve, reject) => {
-    const fileReader = new FileReader();
-    fileReader.onload = () => {
-      const { result } = fileReader;
-      if (result instanceof ArrayBuffer) {
-        resolve(new Uint8Array(result));
-      } else {
-        resolve(new Uint8Array());
-      }
-    };
-    fileReader.onerror = (event) => {
-      reject(
-        Error(
-          `File could not be read! Code=${event?.target?.error?.code || -1}`
-        )
-      );
-    };
-    fileReader.readAsArrayBuffer(blob);
-  });
+  (async () => (await blob.bytes() ) )();
 
 /**
- * An util function to fetch data from url string, base64, URL, File or Blob format.
+ * a utility function to fetch data from URL `string`, Base64, {@link URL}, {@link File} or {@link Blob} format.
  *
  * Examples:
  * ```ts
@@ -74,8 +56,8 @@ export const fetchFile = async (
 };
 
 /**
- * importScript dynamically import a script, useful when you
- * want to use different versions of ffmpeg.wasm based on environment.
+ * {@link importScript} dynamically import a script, useful when you
+ * wanna use different versions of `ffmpeg.wasm` based on environment.
  *
  * Example:
  *
@@ -97,15 +79,20 @@ export const importScript = async (url: string): Promise<void> =>
   });
 
 /**
- * Download content of a URL with progress.
+ * downloads the content at the URL, with progress reported regularly against the given callback.
  *
  * Progress only works when Content-Length is provided by the server.
  *
  */
-export const downloadWithProgress = async (
+export const downloadWithProgress = async (...a: Parameters<typeof downloadWithProgress1 >): Promise<ArrayBuffer> => {
+  const { buf } = (await downloadWithProgress1(...a) );
+  return buf;
+};
+
+const downloadWithProgress1 = async (
   url: string | URL,
   cb?: ProgressCallback
-): Promise<ArrayBuffer> => {
+) => {
   const resp = await fetch(url);
   const fallback = resp.clone();
   let buf;
@@ -156,11 +143,11 @@ export const downloadWithProgress = async (
       });
   }
 
-  return buf;
+  return { buf, resp } as const;
 };
 
 /**
- * toBlobURL fetches data from an URL and return a blob URL.
+ * {@link toBlobURL} fetches data from an URL and return a Blob URL.
  *
  * Example:
  *
@@ -174,9 +161,34 @@ export const toBlobURL = async (
   progress = false,
   cb?: ProgressCallback
 ): Promise<string> => {
-  const buf = progress
-    ? await downloadWithProgress(url, cb)
-    : await (await fetch(url)).arrayBuffer();
-  const blob = new Blob([buf], { type: mimeType });
+  const blob = await toBlob(url, mimeType, progress, cb) ;
   return URL.createObjectURL(blob);
 };
+
+/**
+ * {@link toBlob} fetches data from an URL and return a {@link Blob}.
+ *
+ * ```ts
+ * await toBlob("http://localhost:3000/ffmpeg.js", "text/javascript");
+ * ```
+ */
+export const toBlob = async (...[
+  url,
+  mimeTypeArg,
+  progress = false ,
+  cb ,
+] : [
+  url: string,
+  mimeType?: string,
+  progress?: Boolean,
+  cb?: ProgressCallback
+]): Promise<Blob> => {
+  {
+    if (progress && cb ) {
+      const { buf, resp } = await downloadWithProgress1(url, cb)
+      return await resp.blob()
+    } else {
+      return await fetch(url).then(e => e.blob() ) as Blob
+    }
+  }
+} ; /* `toBlob` */
