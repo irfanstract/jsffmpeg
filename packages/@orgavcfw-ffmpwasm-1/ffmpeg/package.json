@@ -5,16 +5,18 @@
   "types": "./dist/esm/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/esm/index.d.ts",
-      "node": "./dist/esm/empty.mjs",
+      "types"    : "./src/index.ts",
+      "bun"      : "./src/index.ts",
+      "node"     : null,
       "default": {
-        "import": "./dist/esm/index.js",
-        "require": "./dist/umd/ffmpeg.js"
+        "import" : "./src/index.ts",
+        "require": "./src/index.ts"
       }
     },
     "./worker": {
-      "types": "./dist/esm/worker.d.ts",
-      "default": "./dist/esm/worker.js"
+      "types"  : "./src/worker.ts",
+      "node"   : null,
+      "default": "./src/worker.ts"
     }
   },
   "scripts": {

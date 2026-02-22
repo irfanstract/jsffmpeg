@@ -22,13 +22,15 @@ import type {
   ExitCode,
   FSNode,
   FileData,
-} from "./types";
+} from "./types.js";
 import { CORE_URL, FFMessageType } from "./const.js";
 import {
   ERROR_UNKNOWN_MESSAGE_TYPE,
   ERROR_NOT_LOADED,
   ERROR_IMPORT_FAILURE,
 } from "./errors.js";
+
+import { initLocationHref } from "@ffmpeg/util/workaround-missing-locationhref"
 
 declare global {
   interface WorkerGlobalScope {
@@ -40,6 +42,13 @@ interface ImportedFFmpegCoreModuleFactory {
   default: FFmpegCoreModuleFactory;
 }
 
+/** a workaround to the Bun/JSC Error `error: undefined is not an object (evaluating 'self.location.href')` */
+if (1) {
+  initLocationHref(import.meta)
+}
+
+console.log(`[@orgavcfw-ffmpwasm-1/ffmpeg/src/worker]`, { CORE_URL });
+
 let ffmpeg: FFmpegCoreModule;
 
 const load = async ({
@@ -48,6 +57,8 @@ const load = async ({
   workerURL: _workerURL,
 }: FFMessageLoadConfig): Promise<IsFirst> => {
   const first = !ffmpeg;
+
+  console.log(`[@orgavcfw-ffmpwasm-1/ffmpeg/src/worker] [load]`, { _coreURL, _wasmURL, _workerURL });
 
   try {
     if (!_coreURL) _coreURL = CORE_URL;
@@ -73,6 +84,8 @@ const load = async ({
     ? _workerURL
     : _coreURL.replace(/.js$/g, ".worker.js");
 
+  console.log(`[@orgavcfw-ffmpwasm-1/ffmpeg/src/worker] [load]`, { coreURL, wasmURL, workerURL });
+
   ffmpeg = await (self as WorkerGlobalScope).createFFmpegCore({
     // Fix `Overload resolution failed.` when using multi-threaded ffmpeg-core.
     // Encoded wasmURL and workerURL in the URL as a hack to fix locateFile issue.
@@ -89,6 +102,9 @@ const load = async ({
       data,
     })
   );
+
+  console.log(`[@orgavcfw-ffmpwasm-1/ffmpeg/src/worker] [load]`, { ffmpeg: "" + ffmpeg });
+
   return first;
 };
 

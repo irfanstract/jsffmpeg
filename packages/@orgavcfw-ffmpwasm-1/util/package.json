@@ -5,10 +5,11 @@
   "types": "./dist/cjs/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/cjs/index.d.ts",
-      "import": "./dist/esm/index.js",
-      "require": "./dist/cjs/index.js"
+      "types"    : "./src/index.ts"
+      , "bun"    : "./src/index.ts"
+      , "default": "./src/index.ts"
     }
+    ,"./workaround-missing-locationhref": "./src/workaround-missing-locationhref.ts"
   },
   "scripts": {
     "dev": "tsc -p tsconfig-esm.json --watch",
